@@ -1,0 +1,21 @@
+[package]
+name = "forkast-engine"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+license = "Apache-2.0"
+description = "Replay Soroban contract traffic under two host versions or network settings and diff the outcome"
+repository = "https://github.com/Forkast667/Forkast-engine"
+keywords = ["stellar", "soroban", "protocol-upgrade", "replay"]
+
+[dependencies]
+# Hosts are linked side by side, labelled by the protocol they run (the stellar-core pattern).
+host_v29 = { package = "soroban-env-host", version = "=29.0.2" }
+host_v30 = { package = "soroban-env-host", version = "=30.0.1" }
+ruzstd = "=0.9.1"
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
+sha2 = "=0.11.0"
+stellar-xdr = { version = "=30.0.0", features = ["base64", "serde"] }
+thiserror = "=2.0.21"
+ureq = { version = "=3.6.0", features = ["json"] }
