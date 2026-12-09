@@ -1,5 +1,7 @@
 # forkast-engine
 
+**Documentation:** <https://joseph-6.gitbook.io/forkast-documentation/>
+
 Replay a Soroban contract's real traffic under another protocol or other network settings, and diff the results and fees.
 
 ## Why it matters for Stellar
@@ -156,3 +158,13 @@ Reports and bundles contain public ledger data only. See [SECURITY.md](SECURITY.
 ## Contributing and license
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/wave-issues.md](docs/wave-issues.md). Apache-2.0.
+
+## Maintainers
+
+| GitHub |
+| --- |
+| [precious1joe](https://github.com/precious1joe) |
+
+## Contributors
+
+[![Contributors](https://contrib.rocks/image?repo=Forkast667/Forkast-engine)](https://github.com/Forkast667/Forkast-engine/graphs/contributors)
