@@ -67,6 +67,9 @@ pub fn ttl_key(key: &LedgerKey) -> Result<LedgerKey, stellar_xdr::Error> {
     }))
 }
 
+/// The live-until ledger Stellar RPC reports for an entry in the hot archive.
+pub const ARCHIVED: u32 = 0;
+
 struct Write {
     at: u64,
     before: Option<LedgerEntry>,
@@ -182,7 +185,11 @@ impl Timeline {
     ) -> Option<u32> {
         match self.recorded(ttl, span).flatten().map(|e| &e.data) {
             Some(LedgerEntryData::Ttl(t)) => Some(t.live_until_ledger_seq),
-            _ => current.and_then(|c| c.live_until),
+            // Stellar RPC returns archived entries with `liveUntilLedgerSeq` 0. That
+            // says nothing about the TTL the entry had when the transaction ran.
+            _ => current
+                .and_then(|c| c.live_until)
+                .filter(|&l| l != ARCHIVED),
         }
     }
 }
@@ -233,6 +240,27 @@ mod tests {
         assert_eq!(live_until(&at(&between)), 20);
         assert_eq!(live_until(&at(&before_first)), 10);
         assert_eq!(live_until(&at(&after_all)), 30);
+
+        // RPC reports archived entries with a TTL of 0: not a TTL to replay with.
+        let ttl_key = LedgerKey::Ttl(LedgerKeyTtl {
+            key_hash: Hash([1; 32]),
+        });
+        let archived = StoredEntry {
+            entry: ttl(0, 3),
+            live_until: Some(ARCHIVED),
+        };
+        let live = StoredEntry {
+            live_until: Some(90),
+            ..archived.clone()
+        };
+        assert_eq!(
+            timeline.live_until_before(&ttl_key, &first, Some(&archived)),
+            None
+        );
+        assert_eq!(
+            timeline.live_until_before(&ttl_key, &first, Some(&live)),
+            Some(90)
+        );
 
         let empty = Timeline::new(BTreeSet::new());
         let old = ttl(40, 3);

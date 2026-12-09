@@ -11,7 +11,8 @@ pub use rpc::RpcSource;
 use crate::error::Result;
 use stellar_xdr::{Hash, LedgerCloseMeta, LedgerEntry, LedgerKey};
 
-/// A ledger entry together with its TTL, when it has one.
+/// A ledger entry together with its TTL, when it has one. A `live_until` of 0
+/// marks an archived entry, as Stellar RPC reports it.
 #[derive(Clone, Debug)]
 pub struct StoredEntry {
     pub entry: LedgerEntry,

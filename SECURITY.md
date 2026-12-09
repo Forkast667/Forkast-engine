@@ -14,3 +14,5 @@ Include the version, the steps to reproduce and the impact you expect.
 - Ledger data, contract return values and error text are untrusted input.
 - A report is evidence, not proof. Transactions that fail the control check are
   excluded, and approximated ledger entries are listed.
+- Forkast has not been audited. Do not rely on a report as the only evidence for a
+  protocol or settings vote.

@@ -5,6 +5,18 @@ All notable changes are listed here. This project follows
 
 ## [Unreleased]
 
+### Added
+
+- Mainnet test fixture: ledger 65894147, 58 calls, all reproduced by the control run.
+- GitBook documentation in `docs/` and `scripts/create-issues.sh`.
+
+### Fixed
+
+- Entries that are archived now (RPC `liveUntilLedgerSeq` 0) were treated as expired when the
+  transaction ran, so the contract saw them as missing and the control check failed. Their TTL is
+  now reported as approximated. In the protocol 29 fixture this raises the replayed calls from 1
+  to 7 of 9.
+
 ## [0.1.0] - not yet tagged
 
 - Replay Soroban transactions under `soroban-env-host` 29.0.2 and 30.0.1.

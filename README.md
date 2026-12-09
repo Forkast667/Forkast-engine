@@ -117,12 +117,27 @@ All fields are optional. `config_upgrade_set` is the XDR validators vote on, `en
 No host for a protocol after 30 existed when this was written. Until one is added, compare
 30 against 29, or against proposed settings.
 
+## Tested on real traffic
+
+| Fixture | Network | Selected | Passed the control check |
+|---|---|---|---|
+| `testnet.bundle.json` | testnet, protocol 30, example contract | 7 | 7 |
+| `testnet-p29.bundle.json` | testnet, protocol 29, data lake | 9 | 7 |
+| `mainnet.bundle.json` | mainnet ledger 65894147, protocol 30 | 58 | 58 |
+
+On 2026-12-08 a read-only replay of 20 recent mainnet ledgers (native asset contract, public RPC)
+reproduced 98 of 98 calls. Under a 20% CPU repricing none failed; total resource fee rose from
+240,024 to 245,906 stroops (+2.5%), at most +3.9% for one call.
+
 ## Limitations
 
-- **Older history is much less reliable.** In the recorded protocol 29 data lake fixture
-  (`tests/fixtures/testnet-p29.bundle.json`, native asset contract filter), only 1 of 9 selected
-  transactions passes the control check; the rest are listed as `unreliable`. Entries that have
-  expired or been removed since cannot always be rebuilt, or even detected as missing.
+- **Older history.** In the recorded protocol 29 data lake fixture
+  (`tests/fixtures/testnet-p29.bundle.json`, native asset contract filter), 7 of 9 selected
+  transactions pass the control check. The other two read temporary entries that have expired
+  and been deleted since; they are listed as `unreliable`. Entries that have expired or been
+  removed since cannot always be rebuilt, or even detected as missing. Entries that are archived
+  now are used with their archived value; their TTL at the time is unknown and is reported in
+  `approximated`.
 - **Settings are today's.** RPC does not serve historical network settings, so a transaction that
   ran under different settings may fail the control check.
 - **Pre-state can be approximate.** Entries read by a transaction and written after it are guessed

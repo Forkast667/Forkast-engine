@@ -31,7 +31,10 @@ cargo test
 
 ## Test fixtures
 
-`tests/fixtures` holds bundles of real testnet ledgers; tests need no network.
+`tests/fixtures` holds bundles of real ledgers; tests need no network.
 `testnet.bundle.json` is the traffic of one run of Forkast-cli's `examples/testnet/run.sh`
 (use its `bundle.json`, and put the contract ID in `contracts.txt`). `testnet-p29.bundle.json`
 holds ledgers 5400000 to 5400005, recorded with `--source datalake` and `--record`.
+`mainnet.bundle.json` holds mainnet ledger 65894147, recorded read-only through a public RPC server
+with `forkast replay --contract CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA --from 65894147
+--to 65894147 --record ...`.

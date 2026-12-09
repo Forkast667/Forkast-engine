@@ -162,13 +162,44 @@ fn protocol_29_history_is_replayed_under_protocol_30() {
     };
     let report = replay(&plan, &source).expect("replay");
     assert_eq!(report.target.protocol, 30);
-    assert!(
-        report.summary.replayed > 0,
-        "nothing passed the control check"
-    );
+    // Seven of nine pass. The two `trade` calls read temporary entries that
+    // have expired and been deleted since, so their pre-state is unknown.
+    assert_eq!(report.summary.replayed, 7, "{:#?}", report.unreliable);
+    assert!(report
+        .unreliable
+        .iter()
+        .all(|u| u.function == "trade" && u.reason.contains("failed in the control run")));
     assert!(report.calls.iter().all(|c| c.protocol == 29));
     assert_eq!(
         report.summary.replayed + report.summary.unreliable,
         report.summary.selected
     );
+}
+
+/// Real mainnet ledger 65894147 (protocol 30), recorded read-only through a
+/// public RPC server: 58 calls that use the native asset contract's data.
+#[test]
+fn mainnet_traffic_is_reproduced() {
+    let source = FileSource::open(BUNDLE.replace("testnet.bundle.json", "mainnet.bundle.json"))
+        .expect("mainnet bundle");
+    let (from, to) = source.range().expect("fixture has ledgers");
+    let native = "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA";
+    let mut plan = ReplayPlan {
+        contracts: vec![native.parse().expect("contract ID")],
+        ledgers: Some(from..=to),
+        ..ReplayPlan::default()
+    };
+    let report = replay(&plan, &source).expect("replay");
+    assert_eq!(
+        report.network_passphrase,
+        "Public Global Stellar Network ; September 2015"
+    );
+    assert_eq!(report.summary.selected, 58);
+    assert_eq!(report.unreliable, vec![], "control check mismatches");
+    assert_eq!(report.summary.changed, 0);
+
+    plan.settings_override.cpu_cost_percent = Some(120);
+    let dearer = replay(&plan, &source).expect("replay");
+    assert_eq!(dearer.summary.replayed, 58);
+    assert!(dearer.summary.total_cpu.after > dearer.summary.total_cpu.before);
 }
